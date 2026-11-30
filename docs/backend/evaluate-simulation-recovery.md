@@ -48,3 +48,39 @@ scale makes the size of the error comparable across components.
 For a separate check of how closely the model predicts the detector
 signal, see [Evaluate experimental data](evaluate-results.md). The
 reconstruction diagnostics there also apply to simulations.
+
+## Eight Alexa Fluor dyes with and without references
+
+In this simulation, eight fluorescent spokes overlap near the center of a
+noisy image sampled with Lumic's approximate 32-channel LSM 980 detector.
+Because the simulation provides the true abundance maps, we can measure
+how well each fit separates the dyes and how closely it reproduces the
+measured image.
+
+| Workflow | Overall abundance-map error | Image reconstruction error |
+| --- | ---: | ---: |
+| Fit with exact reference spectra | 5.4% | 4.5% |
+| Fit with perturbed reference spectra | 25.1% | 10.3% |
+| Refine perturbed references with MCR-ALS | 23.9% | 4.3% |
+| Select spectra from the image, then refine with MCR-ALS | 49.0% | 6.3% |
+
+The errors are relative L2 distances. Abundance error compares the
+recovered maps with the known maps. Reconstruction error compares the
+fitted channel signal with the noisy measured image.
+
+The exact references served as a control and allowed Lumic to fit eight
+components directly, with less than 9% abundance error per dye. Starting
+from perturbed references, MCR-ALS improved the image reconstruction
+substantially, while abundance recovery improved only slightly overall.
+
+In the blind run, Lumic was given the expected component count and selected
+its starting spectra from the same measured image using the convex hull and
+`unique_profiles`. The recovered maps for Alexa Fluor 514 and 532 had the
+largest errors. Their emission spectra overlap strongly in the detector
+channels. The outcome illustrates the value of reliable reference spectra.
+Each workflow used its own sample of pixels for refinement, and the results
+describe one simulated scene and noise realization. The practical limit on
+an experimental acquisition depends on the dye panel and imaging conditions.
+
+See the [evaluation guide](https://github.com/CCI-GU-Sweden/lumic/tree/main/Python/evaluations#eight-alexa-fluor-dyes-with-and-without-references)
+for commands and output details.

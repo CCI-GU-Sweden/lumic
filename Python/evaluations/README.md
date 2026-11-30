@@ -1,5 +1,51 @@
 # Data-driven recovery evaluation
 
+## Eight Alexa Fluor dyes with and without references
+
+Both evaluations simulate the same 64 × 64 image with one spoke per dye.
+The spokes overlap at the center. The model uses the approximate 32-channel
+LSM 980 detector, a Gaussian blur of 0.30 µm FWHM, and Poisson shot noise.
+The reference evaluation fits with the exact simulation spectra, then with
+imperfect references, then with spectra refined by MCR-ALS. The imperfect
+references are shifted by up to ±10 nm and stretched or narrowed by up to
+10% before detector sampling. The blind evaluation receives the expected
+count of eight and selects its initial spectra from the noisy image using
+the convex hull and `unique_profiles`.
+
+From `Python/`, install the backend with the `examples` and `fpbase` extras,
+then run:
+
+```bash
+python -m pip install -e './lumic[examples,fpbase]'
+python -m evaluations.evaluate_alexa_reference_refinement
+python -m evaluations.evaluate_alexa_blind_spokes \
+  --input-spectra evaluations/results/alexa_reference_refinement/fpbase_spectra.json
+```
+
+The first command that runs an evaluation fetches the curves from FPbase.
+Reusing its saved curves gives both workflows the same image and ground
+truth. Each run writes to its own folder under `evaluations/results/`, or
+to a path you specify with `--output-dir`.
+
+- `measured_image.png` shows the channel-order RGB preview and total signal.
+- `spectra.png` overlays the true spectra, starting spectra and ALS estimates.
+- `abundance_maps_and_errors.png` shows true and recovered abundance maps
+  and signed errors in counts per pixel. Red indicates overestimation and
+  blue indicates underestimation. Compare panels within a dye row using
+  the shared abundance and error scales.
+- `summary.json` gives overall errors and ALS diagnostics. `components.csv`
+  gives per-dye errors, including the reference shifts and width multipliers
+  in the reference run. Relative errors are stored as fractions.
+- `results.npz` stores the measured image and noiseless expected image
+  as rows × columns × channels, the truth maps as rows × columns × dyes,
+  and the fitted counts as flattened pixels × components in solver order.
+  CSV matched indices map each true dye to its fitted component after fitting.
+  The saved FPbase curves and run manifest record the inputs and settings.
+
+The two workflows use different pixel samples for ALS refinement. Compare
+their results as complete workflows on the same image. The paired
+before-and-after results within each script show how ALS changed that fit.
+
 ## Convex hull dimensions with three fluorophores
 
 Run `python -m evaluations.evaluate_hull_fluorophores` from `Python/` to examine
